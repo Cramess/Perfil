@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CRUD — Usuarios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --accent: #3d8bfd;
+      --danger: #f87171;
+      --text: #e8eef7;
+      --muted: #8b9cb3;
+      --border: #2d3a4d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: clip;
+      padding: clamp(1rem, 4vw, 1.5rem);
+      padding-left: max(clamp(1rem, 4vw, 1.5rem), env(safe-area-inset-left));
+      padding-right: max(clamp(1rem, 4vw, 1.5rem), env(safe-area-inset-right));
+      padding-bottom: max(clamp(1rem, 4vw, 1.5rem), env(safe-area-inset-bottom));
+    }
+    .wrap {
+      width: 100%;
+      max-width: min(900px, 100%);
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: clamp(1.25rem, 3vw + 0.75rem, 1.5rem);
+      margin-bottom: 0.25rem;
+      word-wrap: break-word;
+    }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    a.back { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a.back:hover { text-decoration: underline; }
+    .grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: 1fr 1.2fr; align-items: start; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+    input, select {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #121a26;
+      color: var(--text);
+      margin-bottom: 0.85rem;
+      font: inherit;
+    }
+    .row-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-weight: 600;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #1a0505; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .msg { padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; display: none; }
+    .msg.err { display: block; background: rgba(248, 113, 113, 0.15); color: #fecaca; }
+    .msg.ok { display: block; background: rgba(74, 222, 128, 0.12); color: #86efac; }
+    .actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .actions button { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+    @media (max-width: 480px) {
+      .row-btns button {
+        flex: 1 1 auto;
+        min-height: 44px;
+      }
+      .actions {
+        flex-direction: column;
+      }
+      .actions button {
+        width: 100%;
+        min-height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a class="back" href="/">← Volver al perfil</a></p>
+    <h1>Usuarios</h1>
+    <p class="sub">CRUD contra <code>/api/usuarios</code> (REST + PostgreSQL)</p>
+
+    <div id="msg" class="msg" role="alert"></div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 style="font-size:1rem;margin-bottom:1rem;" id="formTitle">Nuevo usuario</h2>
+        <form id="form">
+          <input type="hidden" id="editId" value="" />
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="nombre" required autocomplete="name" />
+
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" required autocomplete="email" />
+
+          <label for="rol">Rol</label>
+          <select id="rol" name="rol">
+            <option value="usuario">usuario</option>
+            <option value="admin">admin</option>
+            <option value="editor">editor</option>
+          </select>
+
+          <div class="row-btns">
+            <button type="submit" class="btn-primary" id="submitBtn">Guardar</button>
+            <button type="button" class="btn-ghost" id="cancelBtn" style="display:none;">Cancelar edición</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <p style="color:var(--muted);font-size:0.85rem;margin-bottom:0.75rem;">Lista desde la API</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "/api/usuarios";
+    const tbody = document.getElementById("tbody");
+    const form = document.getElementById("form");
+    const editId = document.getElementById("editId");
+    const nombre = document.getElementById("nombre");
+    const email = document.getElementById("email");
+    const rol = document.getElementById("rol");
+    const msg = document.getElementById("msg");
+    const formTitle = document.getElementById("formTitle");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+
+    function showMsg(text, ok) {
+      msg.textContent = text;
+      msg.className = "msg " + (ok ? "ok" : "err");
+      msg.style.display = "block";
+      if (ok) setTimeout(() => { msg.style.display = "none"; msg.className = "msg"; }, 3500);
+    }
+
+    async function loadUsers() {
+      tbody.innerHTML = "<tr><td colspan='5' style='color:var(--muted)'>Cargando…</td></tr>";
+      try {
+        const r = await fetch(API);
+        if (!r.ok) throw new Error("Error al listar");
+        const list = await r.json();
+        if (!list.length) {
+          tbody.innerHTML = "<tr><td colspan='5' style='color:var(--muted)'>No hay usuarios. Crea uno.</td></tr>";
+          return;
+        }
+        tbody.innerHTML = list
+          .map(
+            (u) => `<tr>
+              <td>${u.id}</td>
+              <td>${escapeHtml(u.nombre)}</td>
+              <td>${escapeHtml(u.email)}</td>
+              <td>${escapeHtml(u.rol)}</td>
+              <td class="actions">
+                <button type="button" class="btn-primary" data-edit="${u.id}">Editar</button>
+                <button type="button" class="btn-danger" data-del="${u.id}">Eliminar</button>
+              </td>
+            </tr>`
+          )
+          .join("");
+      } catch (e) {
+        tbody.innerHTML = "";
+        showMsg("No se pudo conectar con la API. ¿Está el servidor en marcha?", false);
+      }
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function resetForm() {
+      editId.value = "";
+      form.reset();
+      formTitle.textContent = "Nuevo usuario";
+      submitBtn.textContent = "Guardar";
+      cancelBtn.style.display = "none";
+    }
+
+    tbody.addEventListener("click", async (ev) => {
+      const t = ev.target;
+      const delId = t.getAttribute && t.getAttribute("data-del");
+      const edId = t.getAttribute && t.getAttribute("data-edit");
+      if (delId) {
+        if (!confirm("¿Eliminar este usuario?")) return;
+        try {
+          const r = await fetch(API + "/" + delId, { method: "DELETE" });
+          if (r.status === 204) {
+            showMsg("Usuario eliminado.", true);
+            loadUsers();
+          } else {
+            const j = await r.json().catch(() => ({}));
+            showMsg(j.error || "Error al eliminar", false);
+          }
+        } catch {
+          showMsg("Error de red", false);
+        }
+      }
+      if (edId) {
+        try {
+          const r = await fetch(API + "/" + edId);
+          if (!r.ok) throw new Error();
+          const u = await r.json();
+          editId.value = u.id;
+          nombre.value = u.nombre;
+          email.value = u.email;
+          rol.value = u.rol || "usuario";
+          formTitle.textContent = "Editar usuario #" + u.id;
+          submitBtn.textContent = "Actualizar";
+          cancelBtn.style.display = "inline-block";
+        } catch {
+          showMsg("No se pudo cargar el usuario", false);
+        }
+      }
+    });
+
+    cancelBtn.addEventListener("click", resetForm);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        nombre: nombre.value.trim(),
+        email: email.value.trim(),
+        rol: rol.value,
+      };
+      const id = editId.value;
+      try {
+        const r = await fetch(id ? API + "/" + id : API, {
+          method: id ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          showMsg(j.error || "Error al guardar", false);
+          return;
+        }
+        showMsg(id ? "Usuario actualizado." : "Usuario creado.", true);
+        resetForm();
+        loadUsers();
+      } catch {
+        showMsg("Error de red", false);
+      }
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi perfil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/perfil.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header id="inicio">
+      <div class="avatar-wrap">
+        <img
+          src="/images/perfil.jpg"
+          alt="Foto de perfil de Cristian Rufino"
+          width="112"
+          height="112"
+          loading="lazy"
+          decoding="async"
+          onerror="this.style.visibility='hidden'; this.nextElementSibling.classList.add('is-visible');"
+        />
+        <div class="avatar-fallback" aria-hidden="true">CR</div>
+      </div>
+      <h1>Cristian Rufino</h1>
+      <p class="tagline">Desarrollador · Estudiante · Apasionado por la tecnología</p>
+      <p class="tagline tagline-sub">
+        <span aria-hidden="true"></span> Lima · Región Lima, Perú
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>Sobre mí</h2>
+      <p>
+        Soy estudiante del 5.° ciclo en TECSUP, con buena aptitud para el diseño y desarrollo de software. Cuento con experiencia práctica en proyectos utilizando Spring Boot, React, Django y Firebase, así como desarrollo móvil con Kotlin.
+Manejo herramientas e IDEs como Android Studio, Visual Studio, GitHub e IntelliJ IDEA.
+Me destaco por mi capacidad para trabajar en equipo, generar nuevas ideas y proponer soluciones eficientes.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Habilidades</h2>
+      <ul>
+        <li>HTML, CSS y diseño de interfaces</li>
+        <li>JavaScript y APIs REST</li>
+        <li>Node.js y bases de datos</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Datos de contacto y ubicación</h2>
+      <ul class="info-list">
+        <li>
+          <span class="label">Teléfono</span>
+          <span><a href="tel:+51987654321">+51 987 654 321</a></span>
+        </li>
+        <li>
+          <span class="label">Ciudad</span>
+          <span>Lima</span>
+        </li>
+       
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Contacto</h2>
+      <div class="links">
+        <a href="mailto:cristianccencho12@gmail.com?subject=Contacto%20desde%20tu%20perfil" title="cristianccencho12@gmail.com">Correo</a>
+        <a href="https://github.com/Attlasa" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/cristian-rufino-garcia-ccencho-125a82328/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </section>
+
+    <div class="card-grid">
+      <section class="card card-cta">
+        <h2>Perfil</h2>
+        <p class="card-desc">
+          Esta página muestra tu presentación: foto, resumen profesional, habilidades y datos de contacto. Es contenido
+          estático servido por Express desde la carpeta <code>public</code>.
+        </p>
+        <a class="btn btn-outline" href="#inicio">Ir al inicio del perfil</a>
+      </section>
+      <section class="card card-cta">
+        <h2>CRUD usuarios</h2>
+        <p class="card-desc">
+          CRUD completo sobre la tabla <code>usuarios</code>: alta, listado, edición y baja mediante una
+          <strong>API REST</strong> hecha con <strong>Node.js</strong> (Express) y persistencia en
+          <strong>PostgreSQL</strong>.
+        </p>
+        <a class="btn" href="/usuarios.html">Abrir panel</a>
+      </section>
+    </div>
+
+    <footer>Node.js · Express · PostgreSQL · API REST</footer>
+  </div>
+</body>
+</html>
